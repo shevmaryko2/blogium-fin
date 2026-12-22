@@ -1,7 +1,6 @@
 from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
-from django.contrib.auth.models import Group
 
 from .models import Category, Comment, Location, Post
 
@@ -17,6 +16,7 @@ class UserAdmin(BaseUserAdmin):
     search_fields = ('username', 'email')
     list_filter = ('username', 'email')
     list_display_links = ('username', 'id')
+    list_per_page = 10 # пагинация в админке
     fieldsets = (
         (None, {'fields': ('username', 'email', 'password')}),
         ('Личная информация', {'fields': ('first_name', 'last_name')})
@@ -34,8 +34,9 @@ class PostAdmin(admin.ModelAdmin):
                     'pub_date', 'location', 'is_published', 'created_at',
                     'image')
     list_display_links = ('title',)
-    list_editable = ('category', 'is_published', 'location')
+    list_editable = ('category', 'is_published', 'location') # is_published  = можно ставить черновик/возвращать
     list_filter = ('created_at', )
+    list_per_page = 10
     empty_value_display = '-пусто-'
 
 
@@ -46,6 +47,7 @@ class CategoryAdmin(admin.ModelAdmin):
                     'is_published', 'created_at')
     list_editable = ('slug', 'is_published')
     list_filter = ('created_at', )
+    list_per_page = 10
     empty_value_display = '-пусто-'
 
 
@@ -55,15 +57,14 @@ class LocationAdmin(admin.ModelAdmin):
     list_display = ('pk', 'name', 'is_published', 'created_at')
     list_editable = ('is_published', )
     list_filter = ('created_at', )
+    list_per_page = 10
     empty_value_display = '-пусто-'
 
 
 @admin.register(Comment)
-class CommentAdmin(admin.ModelAdmin):
+class CommentAdmin(admin.ModelAdmin): # регистрация модели Comment
     list_display = ('id', 'author', 'post', 'created_at')
     list_filter = ('created_at', )
     search_fields = ('text', )
+    list_per_page = 10
     empty_value_display = '-пусто-'
-
-
-admin.site.unregister(Group)

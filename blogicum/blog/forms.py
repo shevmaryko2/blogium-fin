@@ -10,8 +10,10 @@ User = get_user_model()
 class PostForm(forms.ModelForm):
     class Meta:
         model = Post
-        fields = ('title', 'text', 'pub_date', 'location', 'category', 'image')
+        fields = ('title', 'text', 'pub_date', 'location', 'category',
+                  'image', 'is_published') # пост в черновик/вернуть без удаления = is_published
         widgets = {
+            # Поле даты с HTML-календарём.
             'pub_date': forms.DateTimeInput(
                 attrs={'type': 'datetime-local'},
                 format='%Y-%m-%dT%H:%M',
@@ -28,13 +30,13 @@ class CommentForm(forms.ModelForm):
         }
 
 
-class UserForm(forms.ModelForm):
+class UserForm(forms.ModelForm): # редактирование профиля
     class Meta:
         model = User
         fields = ('first_name', 'last_name', 'username', 'email')
 
 
-class RegisterForm(UserCreationForm):
+class RegisterForm(UserCreationForm): # регистрация
     class Meta(UserCreationForm.Meta):
         model = User
         fields = ('username', 'email', 'first_name', 'last_name')

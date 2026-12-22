@@ -1,6 +1,5 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
-from django.core.paginator import Paginator
 from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
@@ -9,9 +8,9 @@ from django.views.generic import CreateView
 
 from .forms import CommentForm, PostForm, RegisterForm, UserForm
 from .models import Category, Comment, Post
+from .utils import paginate
 
 User = get_user_model()
-POSTS_PER_PAGE = 10
 
 
 def filtered_select_posts(posts):
@@ -23,11 +22,8 @@ def filtered_select_posts(posts):
             category__is_published=True,
         )
         .annotate(comment_count=Count('comments'))
+        .order_by('-pub_date')
     )
-
-
-def paginate(request, qs):
-    return Paginator(qs, POSTS_PER_PAGE).get_page(request.GET.get('page'))
 
 
 def index(request):
@@ -78,7 +74,11 @@ def profile(request, username):
             .order_by('-pub_date')
         )
     else:
-        posts = filtered_select_posts(Post.objects).filter(author=author)
+        posts = (
+            filtered_select_posts(Post.objects)
+            .filter(author=author)
+            .order_by('-pub_date')
+        )
     page_obj = paginate(request, posts)
     return render(request, 'blog/profile.html', {
         'page_obj': page_obj,
@@ -87,7 +87,7 @@ def profile(request, username):
 
 
 @login_required
-def edit_profile(request):
+def edit_profile(request): # редактирование своего профиля
     form = UserForm(request.POST or None, instance=request.user)
     if form.is_valid():
         form.save()
@@ -96,7 +96,7 @@ def edit_profile(request):
 
 
 @login_required
-def create_post(request):
+def create_post(request): # создание поста, редирект в профиль
     form = PostForm(request.POST or None, files=request.FILES or None)
     if form.is_valid():
         post = form.save(commit=False)
@@ -107,7 +107,7 @@ def create_post(request):
 
 
 @login_required
-def edit_post(request, post_id):
+def edit_post(request, post_id): # редактирование поста (только автор)
     post = get_object_or_404(Post, id=post_id)
     if request.user != post.author:
         return redirect('blog:post_detail', post_id=post.id)
@@ -119,7 +119,7 @@ def edit_post(request, post_id):
 
 
 @login_required
-def delete_post(request, post_id):
+def delete_post(request, post_id): # удаление поста с подтвержд на GET через create.html.
     post = get_object_or_404(Post, id=post_id)
     if request.user != post.author:
         return redirect('blog:post_detail', post_id=post.id)
@@ -130,7 +130,7 @@ def delete_post(request, post_id):
 
 
 @login_required
-def add_comment(request, post_id):
+def add_comment(request, post_id): # добавление комма
     post = get_object_or_404(Post, id=post_id)
     form = CommentForm(request.POST or None)
     if form.is_valid():
@@ -150,9 +150,7 @@ def edit_comment(request, post_id, comment_id):
     if form.is_valid():
         form.save()
         return redirect('blog:post_detail', post_id=post_id)
-    return render(request, 'blog/detail.html', {
-        'post': comment.post,
-        'comments': comment.post.comments.order_by('created_at'),
+    return render(request, 'blog/comment.html', {
         'form': form,
         'comment': comment,
     })
@@ -166,15 +164,12 @@ def delete_comment(request, post_id, comment_id):
     if request.method == 'POST':
         comment.delete()
         return redirect('blog:post_detail', post_id=post_id)
-    return render(request, 'blog/detail.html', {
-        'post': comment.post,
-        'comments': comment.post.comments.order_by('created_at'),
-        'form': CommentForm(),
+    return render(request, 'blog/comment.html', {
         'comment': comment,
     })
 
 
-class RegisterView(CreateView):
+class RegisterView(CreateView): # CBV регистрации
     form_class = RegisterForm
     template_name = 'registration/registration_form.html'
     success_url = reverse_lazy('login')

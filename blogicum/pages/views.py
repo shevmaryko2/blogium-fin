@@ -1,12 +1,12 @@
-from django.shortcuts import render
+﻿from django.shortcuts import render
 from django.views.generic import TemplateView
 
 
-class AboutView(TemplateView):
+class AboutView(TemplateView): # CBV вместо функции about
     template_name = 'pages/about.html'
 
 
-class RulesView(TemplateView):
+class RulesView(TemplateView): # CBV вместо функции rules
     template_name = 'pages/rules.html'
 
 

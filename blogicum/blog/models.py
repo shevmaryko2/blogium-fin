@@ -1,6 +1,5 @@
 from django.contrib.auth import get_user_model
 from django.db import models
-
 from core.constants import FIELDS_MAX_LENGTH, STR_LENGTH
 from core.models import PublishedAndCreatedAt
 
@@ -32,7 +31,7 @@ class Location(PublishedAndCreatedAt):
         verbose_name = 'местоположение'
         verbose_name_plural = 'Местоположения'
 
-    def __str__(self) -> str:
+    def __str__(self) -> str: # стр тут
         return self.name[:STR_LENGTH]
 
 
@@ -64,7 +63,7 @@ class Post(PublishedAndCreatedAt):
         verbose_name='Категория',
         related_name='posts',
     )
-    image = models.ImageField('Фото', upload_to='post_images', blank=True)
+    image = models.ImageField('Фото', upload_to='post_images', blank=True) # картинки к постам
 
     class Meta:
         default_related_name = 'posts'
@@ -76,7 +75,7 @@ class Post(PublishedAndCreatedAt):
         return self.title[:STR_LENGTH]
 
 
-class Comment(models.Model):
+class Comment(models.Model): # система комментариев
     post = models.ForeignKey(
         Post, on_delete=models.CASCADE,
         related_name='comments', verbose_name='Публикация'
@@ -93,5 +92,5 @@ class Comment(models.Model):
         verbose_name = 'комментарий'
         verbose_name_plural = 'Комментарии'
 
-    def __str__(self) -> str:
+    def __str__(self) -> str: # раньше было location object(1)
         return self.text[:STR_LENGTH]
